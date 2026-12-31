@@ -4,9 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ROIC Calculator — Eleanor Ridge</title>
-  <meta name="description" content="Free standalone ROIC calculator. Compare Return on Invested Capital vs WACC. Part of Eleanor Ridge — 200 free quantitative finance tools.">
+  <meta name="description" content="Free standalone ROIC calculator. Compare Return on Invested Capital vs WACC. Part of Eleanor Ridge — 100 free quantitative finance tools.">
   <meta name="theme-color" content="#050d0a">
   <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://shimrana00-ux.github.io/roic-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ROIC Calculator — Eleanor Ridge">
+  <meta property="og:description" content="Calculate return on invested capital and compare it with WACC using a free, private calculator.">
+  <meta property="og:url" content="https://shimrana00-ux.github.io/roic-calculator/">
+  <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -498,7 +504,7 @@
       <a href="https://shimrana00-ux.github.io/dcf-valuation-calculator/">DCF</a>
       <a href="https://shimrana00-ux.github.io/sharpe-ratio-calculator/">Sharpe</a>
       <a href="https://shimrana00-ux.github.io/dividend-safety-checklist/">Dividend Safety</a>
-      <a href="https://shimrana00-ux.github.io/fin/">All 200 tools</a>
+      <a href="https://shimrana00-ux.github.io/apex-stack/portfolio/">Explore the portfolio</a>
     </nav>
 
     <footer>
@@ -511,8 +517,10 @@
     (function () {
       const $ = id => document.getElementById(id);
       const num = id => {
-        const v = parseFloat($(id).value);
-        return Number.isFinite(v) ? v : 0;
+        const raw = $(id).value.trim();
+        if (raw === "") return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
       };
 
       const defaults = {
@@ -541,8 +549,19 @@
         const ic = num("ic");
         const wacc = num("wa");
 
+        const invalid = ebit === null || tax === null || ic === null || wacc === null ||
+          tax < 0 || tax > 100 || ic <= 0 || wacc < 0 || wacc > 100;
+        if (invalid) {
+          $("roic-value").textContent = "—";
+          $("nopat-value").textContent = "—";
+          $("spread-value").textContent = "—";
+          $("spread-value").style.color = "var(--accent)";
+          $("insight").textContent = "Enter a finite EBIT, a tax rate from 0% to 100%, invested capital greater than zero, and WACC from 0% to 100%.";
+          return;
+        }
+
         const nopat = ebit * (1 - tax / 100);
-        const roic = ic > 0 ? (nopat / ic) * 100 : 0;
+        const roic = (nopat / ic) * 100;
         const spread = roic - wacc;
 
         $("roic-value").textContent = formatPct(roic);
