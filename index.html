@@ -1,169 +1,625 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ROIC Calculator — Eleanor Ridge</title>
-  <meta name="description" content="Free standalone ROIC calculator from EBIT, tax rate and invested capital, versus WACC. Part of Eleanor Ridge free tools.">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Free standalone ROIC calculator. Compare Return on Invested Capital vs WACC. Part of Eleanor Ridge — 200 free quantitative finance tools.">
+  <meta name="theme-color" content="#050d0a">
+  <meta name="color-scheme" content="dark">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* =========================================================
+       ELEANOR RIDGE DESIGN SYSTEM V3 — God Level
+       Unified premium system for all quantitative tools
+       ========================================================= */
     :root {
-      --bg: #07110e;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #9bd8b4;
-      --accent-bg: #ccfbf1;
-      --border: #e2e8f0;
+      /* Core palette */
+      --bg: #050d0a;
+      --bg-elevated: #0a1611;
+      --surface: rgba(255, 255, 255, 0.035);
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --border: rgba(155, 216, 180, 0.18);
+      --border-strong: rgba(155, 216, 180, 0.32);
+
+      /* Text */
+      --text: #f0fdf4;
+      --text-secondary: #a7d4b8;
+      --text-muted: #6b9b7d;
+
+      /* Brand accents */
+      --accent: #7ee2a8;
+      --accent-soft: rgba(126, 226, 168, 0.12);
+      --gold: #e8c87a;
+      --gold-soft: rgba(232, 200, 122, 0.15);
+
+      /* Semantic */
+      --positive: #4ade80;
+      --negative: #f87171;
+      --warning: #fbbf24;
+
+      /* Spacing & radius */
+      --radius-sm: 10px;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+
+      /* Motion */
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --duration: 220ms;
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       margin: 0;
-      background: var(--bg);
+      min-height: 100dvh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-feature-settings: "ss01", "cv11";
+      background:
+        radial-gradient(ellipse 90% 60% at 15% -15%, rgba(20, 83, 45, 0.55), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 90% 10%, rgba(15, 60, 40, 0.25), transparent 50%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+
+    /* Subtle noise texture for depth */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
     main {
-      max-width: 560px;
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
       margin: 0 auto;
-      padding: 48px 20px 64px;
+      padding: 48px 20px 80px;
     }
-    header { margin-bottom: 28px; }
+
+    /* Header */
     .brand {
-      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 8px;
+      margin-bottom: 14px;
     }
+
+    .brand::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
     h1 {
-      font-size: 1.75rem;
-      font-weight: 700;
-      margin: 0 0 8px;
-      letter-spacing: -0.02em;
+      font-size: clamp(2rem, 5.5vw, 3.15rem);
+      font-weight: 800;
+      letter-spacing: -0.038em;
+      line-height: 1.05;
+      margin: 0 0 12px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #a7d4b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
+
     .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin: 0 0 36px;
+      max-width: 42ch;
+      font-weight: 450;
+    }
+
+    /* Card */
+    .card {
+      background: linear-gradient(165deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,0.2),
+        0 24px 48px -12px rgba(0,0,0,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: border-color var(--duration) var(--ease);
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Form grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 16px;
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.125rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition:
+        border-color var(--duration) var(--ease),
+        box-shadow var(--duration) var(--ease),
+        background var(--duration) var(--ease);
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
       margin: 0;
     }
-    section {
-      background: var(--card);
-      padding: 28px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+
+    input[type="number"]:hover {
+      border-color: var(--border-strong);
+      background: rgba(0, 0, 0, 0.42);
     }
-    label {
-      display: block;
-      margin: 18px 0 6px;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    label:first-of-type { margin-top: 0; }
-    input {
-      width: 100%;
-      padding: 12px 14px;
-      font-size: 1.05rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      transition: border-color 0.15s;
-    }
-    input:focus {
-      outline: none;
+
+    input[type="number"]:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: rgba(0, 0, 0, 0.5);
     }
-    output {
-      display: block;
+
+    /* Results panel */
+    .results {
       margin-top: 28px;
-      padding: 20px;
-      background: var(--accent-bg);
+      padding: 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(20, 83, 45, 0.55), rgba(5, 13, 10, 0.8));
+      border: 1px solid rgba(232, 200, 122, 0.35);
+      box-shadow: 0 0 40px -10px rgba(126, 226, 168, 0.15);
+      display: grid;
+      gap: 18px;
+    }
+
+    .result-primary {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .result-value {
+      font-size: clamp(2.1rem, 6vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .result-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.25);
       border-radius: 12px;
-      font-size: 1.05rem;
-      line-height: 1.7;
-      border: 1px solid #99f6e4;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
-    output b { color: var(--accent); }
-    .disclaimer {
-      margin-top: 24px;
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .insight {
+      margin-top: 4px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .insight strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--duration) var(--ease);
+      border: 1px solid transparent;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--gold);
+      border-color: rgba(232, 200, 122, 0.45);
+    }
+
+    .btn-reset:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .btn-copy {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(126, 226, 168, 0.35);
+    }
+
+    .btn-copy:hover {
+      background: rgba(126, 226, 168, 0.2);
+      border-color: var(--accent);
+    }
+
+    .btn-copy.copied {
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    /* Cross links */
+    .cross {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 32px;
+    }
+
+    .cross a {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
       font-size: 0.85rem;
-      color: var(--muted);
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      transition: all var(--duration) var(--ease);
     }
+
+    .cross a:hover {
+      color: var(--accent);
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    /* Footer & disclaimer */
+    .disclaimer {
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
     footer {
-      margin-top: 40px;
+      margin-top: 48px;
       text-align: center;
       font-size: 0.8rem;
-      color: var(--muted);
+      color: var(--text-muted);
     }
+
     footer a {
       color: var(--accent);
       text-decoration: none;
+      font-weight: 500;
     }
-    footer a:hover { text-decoration: underline; }
-  
-/* ELEANOR-DARK-V2 */
-:root{--bg:#07110e;--card:#0c1f16;--text:#eafff1;--muted:#b9d8c2;--accent:#9bd8b4;--accent-bg:#0c1f16;--border:rgba(155,216,180,.35);--er-gold:#d7bd7a}
-body{background:radial-gradient(1000px 600px at 20% -10%,#14532d,transparent),#07110e!important;color:#eafff1!important;font-family:Inter,system-ui,sans-serif}
-main{max-width:1120px!important} h1{font-size:clamp(34px,6vw,58px)!important;letter-spacing:-.03em!important}
-section{background:linear-gradient(160deg,rgba(155,216,180,.08),rgba(255,255,255,.03))!important;border-color:rgba(155,216,180,.28)!important;border-radius:24px!important}
-input{background:#08170f!important;color:#fff!important;border-color:rgba(155,216,180,.4)!important}
-input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d7bd7a!important;outline-offset:3px}
-output,.out{background:linear-gradient(135deg,#14532d,#07110e)!important;border:1px solid rgba(215,189,122,.55)!important;color:#eafff1!important}
-output b{color:#9bd8b4!important}
-.er-cross{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.er-cross a{border:1px solid rgba(155,216,180,.4);border-radius:999px;padding:9px 14px;text-decoration:none;color:#9bd8b4}
-.er-reset{margin-top:16px;background:transparent;color:#d7bd7a;border:1px solid rgba(215,189,122,.6);border-radius:999px;padding:10px 18px;font:inherit;cursor:pointer}
-</style>
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card, header {
+      animation: fadeUp 0.5s var(--ease) both;
+    }
+
+    .card { animation-delay: 0.08s; }
+  </style>
 </head>
 <body>
   <main>
     <header>
       <div class="brand">Eleanor Ridge</div>
       <h1>ROIC Calculator</h1>
-      <p class="subtitle">Return on Invested Capital vs WACC.</p>
+      <p class="subtitle">Return on Invested Capital versus the cost of capital (WACC). The core measure of value creation.</p>
     </header>
 
-    <section>
-      <label>EBIT ($m)
-        <input id="eb" type="number" value="150" step="any">
-      </label>
-      <label>Tax rate (%)
-        <input id="tx" type="number" value="25" step="any" min="0" max="100">
-      </label>
-      <label>Invested capital ($m)
-        <input id="ic" type="number" value="1000" step="any" min="0">
-      </label>
-      <label>WACC (%)
-        <input id="wa" type="number" value="9" step="any">
-      </label>
+    <section class="card" aria-labelledby="calc-title">
+      <h2 id="calc-title" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Inputs</h2>
 
-      <output id="out"></output>
+      <div class="grid">
+        <div class="field">
+          <label for="eb">EBIT ($m)</label>
+          <div class="input-wrap">
+            <input id="eb" type="number" value="150" step="any" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
 
-      <p class="disclaimer">For education only — not financial advice. Compare ROIC with WACC over a full cycle.</p>
+        <div class="field">
+          <label for="tx">Tax rate (%)</label>
+          <div class="input-wrap">
+            <input id="tx" type="number" value="25" step="any" min="0" max="100" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ic">Invested capital ($m)</label>
+          <div class="input-wrap">
+            <input id="ic" type="number" value="1000" step="any" min="0" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="wa">WACC (%)</label>
+          <div class="input-wrap">
+            <input id="wa" type="number" value="9" step="any" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <div class="results" id="results" role="status" aria-live="polite" aria-atomic="true">
+        <div class="result-primary">
+          <div class="result-label">ROIC</div>
+          <div class="result-value" id="roic-value">—</div>
+        </div>
+
+        <div class="result-metrics">
+          <div class="metric">
+            <div class="metric-label">NOPAT</div>
+            <div class="metric-value" id="nopat-value">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Spread vs WACC</div>
+            <div class="metric-value" id="spread-value">—</div>
+          </div>
+        </div>
+
+        <div class="insight" id="insight">
+          <strong>Insight:</strong> Enter values to see the economic spread.
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-reset" id="reset-btn">Reset inputs</button>
+        <button type="button" class="btn-copy" id="copy-btn">Copy results</button>
+      </div>
+
+      <p class="disclaimer">For education only — not financial advice. Compare ROIC with WACC over a full business cycle. Positive spread indicates value creation.</p>
     </section>
 
-    <nav class="er-cross" aria-label="Related Eleanor Ridge tools"><a href="https://shimrana00-ux.github.io/wacc-calculator/">WACC</a><a href="https://shimrana00-ux.github.io/roic-calculator/">ROIC</a><a href="https://shimrana00-ux.github.io/dcf-valuation-calculator/">DCF</a><a href="https://shimrana00-ux.github.io/dividend-safety-checklist/">Dividend Safety</a><a href="https://shimrana00-ux.github.io/fin/">All 200 tools</a></nav><footer>
+    <nav class="cross" aria-label="Related Eleanor Ridge tools">
+      <a href="https://shimrana00-ux.github.io/wacc-calculator/">WACC</a>
+      <a href="https://shimrana00-ux.github.io/dcf-valuation-calculator/">DCF</a>
+      <a href="https://shimrana00-ux.github.io/sharpe-ratio-calculator/">Sharpe</a>
+      <a href="https://shimrana00-ux.github.io/dividend-safety-checklist/">Dividend Safety</a>
+      <a href="https://shimrana00-ux.github.io/fin/">All 200 tools</a>
+    </nav>
+
+    <footer>
       Free tool by <a href="https://github.com/shimrana00-ux">Eleanor Ridge</a> ·
       <a href="https://github.com/shimrana00-ux/roic-calculator">Source</a> · MIT License
     </footer>
   </main>
 
   <script>
-    const v = id => +document.getElementById(id).value || 0;
-    function calc() {
-      const ebit = v('eb'), tax = v('tx'), ic = v('ic'), wacc = v('wa');
-      const nopat = ebit * (1 - tax / 100);
-      const roic = ic ? (nopat / ic) * 100 : 0;
-      document.getElementById('out').innerHTML =
-        `NOPAT: <b>$${nopat.toFixed(1)}m</b><br>` +
-        `ROIC: <b>${roic.toFixed(2)}%</b><br>` +
-        `Spread over WACC: <b>${(roic - wacc).toFixed(2)} pts</b>`;
-    }
-    document.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
-    calc();
+    (function () {
+      const $ = id => document.getElementById(id);
+      const num = id => {
+        const v = parseFloat($(id).value);
+        return Number.isFinite(v) ? v : 0;
+      };
+
+      const defaults = {
+        eb: "150",
+        tx: "25",
+        ic: "1000",
+        wa: "9"
+      };
+
+      function formatMoney(n) {
+        return "$" + n.toLocaleString(undefined, { maximumFractionDigits: 1 }) + "m";
+      }
+
+      function formatPct(n) {
+        return n.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%";
+      }
+
+      function formatPts(n) {
+        const sign = n > 0 ? "+" : "";
+        return sign + n.toLocaleString(undefined, { maximumFractionDigits: 2 }) + " pts";
+      }
+
+      function calc() {
+        const ebit = num("eb");
+        const tax = num("tx");
+        const ic = num("ic");
+        const wacc = num("wa");
+
+        const nopat = ebit * (1 - tax / 100);
+        const roic = ic > 0 ? (nopat / ic) * 100 : 0;
+        const spread = roic - wacc;
+
+        $("roic-value").textContent = formatPct(roic);
+        $("nopat-value").textContent = formatMoney(nopat);
+        $("spread-value").textContent = formatPts(spread);
+
+        // Color the spread
+        const spreadEl = $("spread-value");
+        if (spread > 0.5) {
+          spreadEl.style.color = "var(--positive)";
+        } else if (spread < -0.5) {
+          spreadEl.style.color = "var(--negative)";
+        } else {
+          spreadEl.style.color = "var(--accent)";
+        }
+
+        // Insight
+        let insight = "";
+        if (ic <= 0) {
+          insight = "<strong>Insight:</strong> Invested capital must be positive to compute ROIC.";
+        } else if (spread > 3) {
+          insight = "<strong>Insight:</strong> Strong value creation. ROIC significantly exceeds the cost of capital.";
+        } else if (spread > 0) {
+          insight = "<strong>Insight:</strong> Positive spread — the firm is creating economic value above its cost of capital.";
+        } else if (spread > -2) {
+          insight = "<strong>Insight:</strong> Near zero or slightly negative. Monitor closely across the cycle.";
+        } else {
+          insight = "<strong>Insight:</strong> Negative spread — capital is being destroyed relative to WACC.";
+        }
+        $("insight").innerHTML = insight;
+      }
+
+      // Live calculation
+      ["eb", "tx", "ic", "wa"].forEach(id => {
+        $(id).addEventListener("input", calc);
+      });
+
+      // Reset
+      $("reset-btn").addEventListener("click", () => {
+        Object.entries(defaults).forEach(([id, val]) => {
+          $(id).value = val;
+        });
+        calc();
+        $("reset-btn").blur();
+      });
+
+      // Copy
+      $("copy-btn").addEventListener("click", async () => {
+        const text = [
+          `ROIC: ${$("roic-value").textContent}`,
+          `NOPAT: ${$("nopat-value").textContent}`,
+          `Spread vs WACC: ${$("spread-value").textContent}`
+        ].join("\n");
+
+        try {
+          await navigator.clipboard.writeText(text);
+          const btn = $("copy-btn");
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "Copy results";
+            btn.classList.remove("copied");
+          }, 1600);
+        } catch (e) {
+          // fallback
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      });
+
+      // Initial run
+      calc();
+    })();
   </script>
-<script>/* ELEANOR-DARK-V2 */(function(){var o=document.querySelector('output,.out');if(o){o.setAttribute('aria-live','polite');o.setAttribute('aria-atomic','true');}var ins=[].slice.call(document.querySelectorAll('input'));var d=ins.map(function(i){return i.value;});var s=document.querySelector('section,.card');if(s&&ins.length){var b=document.createElement('button');b.type='button';b.className='er-reset';b.textContent='Reset inputs';b.onclick=function(){ins.forEach(function(i,n){i.value=d[n];i.dispatchEvent(new Event('input',{bubbles:true}));});};s.appendChild(b);}})();</script></body>
+</body>
 </html>
