@@ -38,8 +38,8 @@ Negative spread → capital is being destroyed relative to WACC.
 
 ## Part of Eleanor Ridge
 
-One of **200 free quantitative finance tools**.  
-→ [Browse the full catalog](https://shimrana00-ux.github.io/fin/)  
+One of **100 free quantitative finance tools**.  
+→ [Browse the full catalog](https://shimrana00-ux.github.io/apex-stack/portfolio/)  
 → [GitHub](https://github.com/shimrana00-ux)
 
 ## Disclaimer
