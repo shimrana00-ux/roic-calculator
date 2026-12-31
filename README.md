@@ -1,36 +1,51 @@
 # ROIC Calculator
 
-**Free standalone Return on Invested Capital calculator** by [Eleanor Ridge](https://github.com/shimrana00-ux).
+**Return on Invested Capital vs WACC — the core measure of value creation.**
 
-Calculate ROIC from EBIT, tax rate and invested capital, and compare it to WACC.
+[![Live Demo](https://img.shields.io/badge/Live-Demo-16a34a?style=for-the-badge)](https://shimrana00-ux.github.io/roic-calculator/)
+[![Free](https://img.shields.io/badge/Free-Forever-0b3d2e?style=for-the-badge)](https://shimrana00-ux.github.io/roic-calculator/)
+[![MIT](https://img.shields.io/badge/License-MIT-111827?style=for-the-badge)](LICENSE)
 
-**Live tool:** [https://shimrana00-ux.github.io/roic-calculator/](https://shimrana00-ux.github.io/roic-calculator/)
+**[▶ Open the live tool](https://shimrana00-ux.github.io/roic-calculator/)**
 
-## Formula
+---
+
+## What it does
+
+Calculates **ROIC** from EBIT, tax rate and invested capital, then compares it to **WACC** so you can see the economic spread in real time.
 
 ```
 NOPAT = EBIT × (1 − tax rate)
 ROIC  = NOPAT ÷ Invested Capital
+Spread = ROIC − WACC
 ```
 
-## Features
-- Instant calculation as you type
-- Shows NOPAT, ROIC, and spread over WACC
-- Clean, mobile-friendly interface
-- 100% client-side — no data leaves your browser
-
-## Usage
-1. Enter EBIT
-2. Enter tax rate (%)
-3. Enter invested capital
-4. Optionally enter WACC to see the spread
-5. Results update live
-
-## Disclaimer
-For educational purposes only. This is not financial advice. Invested capital definitions can vary (operating vs total capital). Compare ROIC to WACC over a full business cycle.
-
-## License
-MIT — see [LICENSE](LICENSE)
+Positive spread → the business is creating value above its cost of capital.  
+Negative spread → capital is being destroyed relative to WACC.
 
 ---
-Part of the [Eleanor Ridge](https://github.com/shimrana00-ux) free tools suite.
+
+## Features
+
+- Live calculation as you type
+- Large primary ROIC result + NOPAT and spread metrics
+- Contextual insight line that updates with the numbers
+- Reset + Copy results
+- Fully client-side — no data leaves your browser
+- Mobile-first Design System V3 UI
+
+---
+
+## Part of Eleanor Ridge
+
+One of **200 free quantitative finance tools**.  
+→ [Browse the full catalog](https://shimrana00-ux.github.io/fin/)  
+→ [GitHub](https://github.com/shimrana00-ux)
+
+## Disclaimer
+
+For education only. Not financial advice. Invested capital definitions vary; compare ROIC to WACC over a full cycle.
+
+## License
+
+MIT
